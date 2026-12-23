@@ -1,7 +1,8 @@
 CDJ2 dual-browser fork patch (apply AFTER 0001-0044)
 =====================================================
-Goal: two WRx3Browser instances open simultaneously (left = PLAYER 1,
-right = PLAYER 2) for two-person B2B touch use.
+Goal: two WRx3Browser instances (left = PLAYER 1, right = PLAYER 2)
+for two-person B2B touch use, each side independently toggling
+deck view <-> browse (skin v4).
 
 What this patch does (Tier A):
   * Skin node <Rx3Browser><Side>1|2</Side></Rx3Browser> threads a side
@@ -19,9 +20,15 @@ What this patch does (Tier A):
     the right table when a side browser is registered, so controller
     LOAD 1/2 and skin LOAD buttons load each side's own selection.
   * The PERFORMANCE select-only guard ([Tab],current==0) is bypassed
-    while [CDJ2],dual_browse > 0 so loads are not swallowed on the
-    dual-browser page. The CDJ2 skin sets [RX3Browser],auto_close_on_load=0
+    while [CDJ2],dual_browse > 0 so loads are not swallowed on browse
+    pages. The CDJ2 skin sets [RX3Browser],auto_close_on_load=0
     so the first LOAD does not hide both browsers.
+  * Per-side BROWSE toggles (skin v4): Rx3DisplayState ensures
+    [CDJ2],browse1/browse2 and, while [CDJ2],dual_browse > 0, maps
+    them onto the TabStack page ([Tab],current = browse1 + 2*browse2:
+    0 decks, 1 left browse, 2 right browse, 3 dual), with reverse
+    sync when controller page controls change [Tab],current directly
+    (reentrancy-guarded). Stock skin (no dual_browse) is unaffected.
 
 Known limits (Tier B, NOT in this patch):
   * RekordboxFeature/BrowseFeature still own ONE runtime/proxy track
@@ -39,8 +46,9 @@ Known limits (Tier B, NOT in this patch):
 
 Verification status: regenerated as a proper git diff against the
 reconstructed Mixxx 2.5.6 + patches 0001-0044 tree and verified to
-apply cleanly with git apply --whitespace=error. NOT yet compiled or
-runtime tested (see README).
+apply cleanly with git apply --whitespace=error. The dual-browser
+core was compiled and run in the run #10 Windows build (2026-12-23);
+the v4 browse-toggle addition is NOT yet compiled/runtime tested.
 
 diff --git a/src/library/librarycontrol.cpp b/src/library/librarycontrol.cpp
 index fbb21c4..eb952b1 100644
@@ -94,6 +102,92 @@ index 0830460..4c3bd78 100644
          commonWidgetSetup(node, browser, false);
          result = wrapWidget(browser);
      } else if (nodeName == "LibrarySidebar") {
+diff --git a/src/widget/rx3displaystate.h b/src/widget/rx3displaystate.h
+index 095c380..47f00a0 100644
+--- a/src/widget/rx3displaystate.h
++++ b/src/widget/rx3displaystate.h
+@@ -37,6 +37,25 @@ class Rx3DisplayState : public QObject {
+         m_autoClose = std::make_unique<ControlProxy>(QStringLiteral("[RX3Browser]"),
+                 QStringLiteral("auto_close_on_load"),
+                 this);
++        // CDJ2 dual browser (patch 0045): per-side BROWSE toggles.
++        // [CDJ2],browse1/browse2 map onto the skin TabStack page
++        // ([Tab],current = browse1 + 2*browse2: 0 decks, 1 left browse,
++        // 2 right browse, 3 dual). Only active while the skin sets
++        // [CDJ2],dual_browse > 0, so the stock skin is unaffected.
++        for (int i = 0; i < 2; ++i) {
++            ensureControl(ConfigKey(QStringLiteral("[CDJ2]"),
++                                  QStringLiteral("browse%1").arg(i + 1)),
++                    0.0,
++                    &m_cdj2BrowseOwner[i]);
++            m_cdj2Browse[i] = std::make_unique<ControlProxy>(
++                    QStringLiteral("[CDJ2]"),
++                    QStringLiteral("browse%1").arg(i + 1),
++                    this);
++            m_cdj2Browse[i]->connectValueChanged(
++                    this, [this](double) { cdj2BrowseChanged(); });
++        }
++        m_tabCurrent->connectValueChanged(
++                this, [this](double value) { cdj2TabCurrentChanged(value); });
+ 
+         for (int i = 0; i < 2; ++i) {
+             const QString group = QStringLiteral("[Channel%1]").arg(i + 1);
+@@ -139,6 +158,45 @@ class Rx3DisplayState : public QObject {
+         }
+     }
+ 
++    static bool cdj2DualBrowseActive() {
++        const ConfigKey key(QStringLiteral("[CDJ2]"),
++                QStringLiteral("dual_browse"));
++        return ControlObject::exists(key) && ControlObject::get(key) > 0;
++    }
++
++    void cdj2BrowseChanged() {
++        if (m_cdj2Syncing || !cdj2DualBrowseActive() || !m_tabCurrent) {
++            return;
++        }
++        const int page = (m_cdj2Browse[0]->get() > 0 ? 1 : 0) +
++                (m_cdj2Browse[1]->get() > 0 ? 2 : 0);
++        if (qRound(m_tabCurrent->get()) != page) {
++            m_cdj2Syncing = true;
++            m_tabCurrent->set(static_cast<double>(page));
++            m_cdj2Syncing = false;
++        }
++    }
++
++    void cdj2TabCurrentChanged(double value) {
++        // Reverse sync for controller page controls ([Tab],library etc.):
++        // keep the browse toggles matching the shown page.
++        if (m_cdj2Syncing || !cdj2DualBrowseActive()) {
++            return;
++        }
++        const int page = qRound(value);
++        if (page < 0 || page > 3) {
++            return;
++        }
++        m_cdj2Syncing = true;
++        for (int i = 0; i < 2; ++i) {
++            const double bit = (page & (i + 1)) != 0 ? 1.0 : 0.0;
++            if (m_cdj2Browse[i]->get() != bit) {
++                m_cdj2Browse[i]->set(bit);
++            }
++        }
++        m_cdj2Syncing = false;
++    }
++
+     void closeBrowserAfterSuccessfulLoad() {
+         if (m_autoClose && m_autoClose->get() > 0 && m_tabCurrent &&
+                 qRound(m_tabCurrent->get()) == 1) {
+@@ -186,6 +244,9 @@ class Rx3DisplayState : public QObject {
+     std::unique_ptr<ControlObject> m_autoCloseOwner;
+     std::unique_ptr<ControlProxy> m_tabCurrent;
+     std::unique_ptr<ControlProxy> m_autoClose;
++    std::array<std::unique_ptr<ControlObject>, 2> m_cdj2BrowseOwner;
++    std::array<std::unique_ptr<ControlProxy>, 2> m_cdj2Browse;
++    bool m_cdj2Syncing = false;
+     std::vector<std::unique_ptr<ControlObject>> m_settingsIndicators;
+     QPointer<QWidget> m_waveforms;
+     QPointer<QWidget> m_emptyLogo;
 diff --git a/src/widget/wrx3browser.h b/src/widget/wrx3browser.h
 index fe5a9da..283904c 100644
 --- a/src/widget/wrx3browser.h
