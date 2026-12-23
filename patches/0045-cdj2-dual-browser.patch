@@ -37,65 +37,16 @@ Known limits (Tier B, NOT in this patch):
     gate by deck if double next-track loads are observed.
   * WRx3Info findChild("RX3NativeBrowser") binds to the first browser.
 
-Verification status: authored from patch text; NOT compiled or runtime
-tested (see README). Context lines are taken from patches 0029/0037/0042;
-apply with fuzz and fix any rejected hunks against the reconstructed
-2.5.6 tree before building.
+Verification status: regenerated as a proper git diff against the
+reconstructed Mixxx 2.5.6 + patches 0001-0044 tree and verified to
+apply cleanly with git apply --whitespace=error. NOT yet compiled or
+runtime tested (see README).
 
-diff --git a/src/skin/legacy/legacyskinparser.cpp b/src/skin/legacy/legacyskinparser.cpp
---- a/src/skin/legacy/legacyskinparser.cpp
-+++ b/src/skin/legacy/legacyskinparser.cpp
-@@
-     } else if (nodeName == "Rx3Browser") {
-         auto* sidebar = qobject_cast<WLibrarySidebar*>(parseLibrarySidebar(node));
-         auto* library = qobject_cast<WLibrary*>(parseLibrary(node));
--        auto* browser = new WRx3Browser(library, sidebar, m_pLibrary, m_pParent, m_pConfig);
-+        // CDJ2 dual browser: <Side>1|2</Side> gives this instance its own
-+        // control group ([CDJ2Browser1/2]), ObjectName and LOAD routing.
-+        // Absent/0 keeps stock single-browser behaviour.
-+        const int side = m_pContext->selectInt(node, "Side", 0);
-+        auto* browser = new WRx3Browser(library, sidebar, m_pLibrary, m_pParent, m_pConfig, side);
-         commonWidgetSetup(node, browser, false);
-         result = wrapWidget(browser);
-     } else if (nodeName == "LibrarySidebar") {
-diff --git a/src/widget/wrx3browser.h b/src/widget/wrx3browser.h
---- a/src/widget/wrx3browser.h
-+++ b/src/widget/wrx3browser.h
-@@
- class WRx3Browser : public QWidget, public WBaseWidget {
-     friend struct Rx3BrowserTestAccess;
-   public:
--    WRx3Browser(WLibrary* library, WLibrarySidebar* sidebar, Library* backend, QWidget* parent, UserSettingsPointer config = {})
--            : QWidget(parent), WBaseWidget(this), m_config(std::move(config)), m_library(library), m_backend(backend), m_sidebar(sidebar) {
--        setObjectName("RX3NativeBrowser");
-+    WRx3Browser(WLibrary* library, WLibrarySidebar* sidebar, Library* backend, QWidget* parent, UserSettingsPointer config = {}, int side = 0)
-+            : QWidget(parent), WBaseWidget(this), m_config(std::move(config)), m_library(library), m_backend(backend), m_sidebar(sidebar), m_side(side) {
-+        setObjectName(m_side > 0 ? QStringLiteral("RX3NativeBrowser%1").arg(m_side)
-+                                 : QStringLiteral("RX3NativeBrowser"));
-+        if (m_side > 0 && m_library) {
-+            // Register this side's library widget so LibraryControl can
-+            // route LOAD for [Channel<side>] to this side's selection.
-+            qApp->setProperty(qPrintable(QStringLiteral("cdj2BrowserLibrary%1").arg(m_side)),
-+                    QVariant::fromValue<QObject*>(m_library));
-+        }
-@@
-     ControlObject* makeControl(const QString& name, std::function<void(double)> handler, bool ignoreNops=false) {
--        auto control = std::make_unique<ControlObject>(ConfigKey("[RX3Browser]", name), ignoreNops);
-+        // Side browsers get their own control group so one side's
-+        // encoder/skin buttons never drive the other side.
-+        const QString group = m_side > 0
-+                ? QStringLiteral("[CDJ2Browser%1]").arg(m_side)
-+                : QStringLiteral("[RX3Browser]");
-+        auto control = std::make_unique<ControlObject>(ConfigKey(group, name), ignoreNops);
-@@
-     UserSettingsPointer m_config;
-+    int m_side = 0; // CDJ2 dual browser: 0 = stock, 1 = PLAYER 1, 2 = PLAYER 2
 diff --git a/src/library/librarycontrol.cpp b/src/library/librarycontrol.cpp
+index fbb21c4..eb952b1 100644
 --- a/src/library/librarycontrol.cpp
 +++ b/src/library/librarycontrol.cpp
-@@
- void LibraryControl::slotLoadSelectedTrackToGroup(const QString& group, bool play) {
-     // Every controller's normal LOAD reaches this boundary, including legacy
+@@ -605,6 +605,8 @@ void LibraryControl::slotLoadSelectedTrackToGroup(const QString& group, bool pla
      // full mappings. Selection must work even with an empty browser selection.
      if (!play && ControlObject::exists(ConfigKey("[RX3Controller]", "active_deck")) &&
              qRound(ControlObject::get(ConfigKey("[Tab]", "current"))) == 0 &&
@@ -104,7 +55,7 @@ diff --git a/src/library/librarycontrol.cpp b/src/library/librarycontrol.cpp
              (group == "[Channel1]" || group == "[Channel2]")) {
          ControlObject::set(ConfigKey("[RX3Controller]", "active_deck"), group == "[Channel2]" ? 2 : 1);
          return;
-     }
+@@ -612,6 +614,21 @@ void LibraryControl::slotLoadSelectedTrackToGroup(const QString& group, bool pla
      if (ControlObject::exists(ConfigKey("[RX3Shortcut]", "visible")) &&
              ControlObject::get(ConfigKey("[RX3Shortcut]", "visible")) > 0 &&
              (group == "[Channel1]" || group == "[Channel2]")) return;
@@ -126,3 +77,73 @@ diff --git a/src/library/librarycontrol.cpp b/src/library/librarycontrol.cpp
      if (!m_pLibraryWidget) {
          return;
      }
+diff --git a/src/skin/legacy/legacyskinparser.cpp b/src/skin/legacy/legacyskinparser.cpp
+index 0830460..4c3bd78 100644
+--- a/src/skin/legacy/legacyskinparser.cpp
++++ b/src/skin/legacy/legacyskinparser.cpp
+@@ -684,7 +684,11 @@ QList<QWidget*> LegacySkinParser::parseNode(const QDomElement& node) {
+     } else if (nodeName == "Rx3Browser") {
+         auto* sidebar = qobject_cast<WLibrarySidebar*>(parseLibrarySidebar(node));
+         auto* library = qobject_cast<WLibrary*>(parseLibrary(node));
+-        auto* browser = new WRx3Browser(library, sidebar, m_pLibrary, m_pParent, m_pConfig);
++        // CDJ2 dual browser: <Side>1|2</Side> gives this instance its own
++        // control group ([CDJ2Browser1/2]), ObjectName and LOAD routing.
++        // Absent/0 keeps stock single-browser behaviour.
++        const int side = m_pContext->selectInt(node, "Side", 0);
++        auto* browser = new WRx3Browser(library, sidebar, m_pLibrary, m_pParent, m_pConfig, side);
+         commonWidgetSetup(node, browser, false);
+         result = wrapWidget(browser);
+     } else if (nodeName == "LibrarySidebar") {
+diff --git a/src/widget/wrx3browser.h b/src/widget/wrx3browser.h
+index fe5a9da..283904c 100644
+--- a/src/widget/wrx3browser.h
++++ b/src/widget/wrx3browser.h
+@@ -1,5 +1,6 @@
+ #pragma once
+ 
++#include <QApplication>
+ #include <QLabel>
+ #include <QDir>
+ #include <QFileInfo>
+@@ -124,9 +125,16 @@ class Rx3PreviewTable : public QTableWidget {
+ class WRx3Browser : public QWidget, public WBaseWidget {
+     friend struct Rx3BrowserTestAccess;
+   public:
+-    WRx3Browser(WLibrary* library, WLibrarySidebar* sidebar, Library* backend, QWidget* parent, UserSettingsPointer config = {})
+-            : QWidget(parent), WBaseWidget(this), m_config(std::move(config)), m_library(library), m_backend(backend), m_sidebar(sidebar) {
+-        setObjectName("RX3NativeBrowser");
++    WRx3Browser(WLibrary* library, WLibrarySidebar* sidebar, Library* backend, QWidget* parent, UserSettingsPointer config = {}, int side = 0)
++            : QWidget(parent), WBaseWidget(this), m_config(std::move(config)), m_library(library), m_backend(backend), m_sidebar(sidebar), m_side(side) {
++        setObjectName(m_side > 0 ? QStringLiteral("RX3NativeBrowser%1").arg(m_side)
++                                 : QStringLiteral("RX3NativeBrowser"));
++        if (m_side > 0 && m_library) {
++            // Register this side's library widget so LibraryControl can
++            // route LOAD for [Channel<side>] to this side's selection.
++            qApp->setProperty(qPrintable(QStringLiteral("cdj2BrowserLibrary%1").arg(m_side)),
++                    QVariant::fromValue<QObject*>(m_library));
++        }
+         auto* layout = new QVBoxLayout(this);
+         layout->setContentsMargins(0,0,0,0); layout->setSpacing(0);
+         auto* header = new QWidget(this); header->setObjectName("RX3BrowserHeader");
+@@ -566,7 +574,12 @@ class WRx3Browser : public QWidget, public WBaseWidget {
+         QTimer::singleShot(0,this,[this]{fitBrowseRows();});
+     }
+     ControlObject* makeControl(const QString& name, std::function<void(double)> handler, bool ignoreNops=false) {
+-        auto control = std::make_unique<ControlObject>(ConfigKey("[RX3Browser]", name), ignoreNops);
++        // Side browsers get their own control group so one side's
++        // encoder/skin buttons never drive the other side.
++        const QString group = m_side > 0
++                ? QStringLiteral("[CDJ2Browser%1]").arg(m_side)
++                : QStringLiteral("[RX3Browser]");
++        auto control = std::make_unique<ControlObject>(ConfigKey(group, name), ignoreNops);
+         auto* ptr = control.get();
+         connect(ptr, &ControlObject::valueChanged, this, [handler](double value){handler(value);});
+         m_controls.push_back(std::move(control)); return ptr;
+@@ -1405,6 +1418,7 @@ class WRx3Browser : public QWidget, public WBaseWidget {
+     NavigationTarget m_utilityReturnFocus=NavigationTarget::Source;
+     QString m_utilityReturnBreadcrumb;
+     UserSettingsPointer m_config;
++    int m_side = 0; // CDJ2 dual browser: 0 = stock, 1 = PLAYER 1, 2 = PLAYER 2
+     TrackPointer m_toolTrack;
+     quint32 m_toolPlaylist=0;
+     rx3::TrackFilter m_filter;
