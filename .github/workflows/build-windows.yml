@@ -1,0 +1,34 @@
+# CDJ2 dual-browser fork: Windows build via GitHub Actions.
+# Upstream NauticMixxx builds Windows with scripts/build-mixxx-rx3-windows.ps1
+# (Visual Studio 2022 C++ + Python + Pillow + NSIS; downloads verified Mixxx
+# sources/deps, applies patches/, builds, runs RX3 tests, makes installer).
+# This workflow reuses that script; patch 0045 must be present in patches/
+# so it is applied after 0001-0044. Adjust script args if upstream changes.
+name: Build Windows (CDJ2 dual browser)
+on:
+  workflow_dispatch:
+  push:
+    branches: [cdj2-dual-browser]
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Pillow
+        run: pip install Pillow
+      - name: Install NSIS
+        run: choco install nsis -y
+      - name: Build NauticMixxx (applies patches/ incl. 0045)
+        shell: pwsh
+        run: ./scripts/build-mixxx-rx3-windows.ps1 -WorkRoot C:\nauticmixxx-build -Jobs 4
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NauticMixxx-CDJ2-dual-browser-windows
+          path: |
+            C:\nauticmixxx-build\**\*.exe
+          if-no-files-found: warn
