@@ -1,15 +1,15 @@
 Unicode true
 RequestExecutionLevel user
-Name "NauticMixxx"
+Name "NauticMixxx CDJ2"
 OutFile "${OUTPUT}"
-InstallDir "$LOCALAPPDATA\Programs\NauticMixxx"
-InstallDirRegKey HKCU "Software\NauticMixxx" "InstallDir"
+InstallDir "$LOCALAPPDATA\Programs\NauticMixxxCDJ2"
+InstallDirRegKey HKCU "Software\NauticMixxxCDJ2" "InstallDir"
 SetCompressor /SOLID lzma
 Icon "${ICON}"
 UninstallIcon "${ICON}"
 VIProductVersion "${VERSION}.0"
-VIAddVersionKey "ProductName" "NauticMixxx"
-VIAddVersionKey "FileDescription" "NauticMixxx Windows installer"
+VIAddVersionKey "ProductName" "NauticMixxx CDJ2"
+VIAddVersionKey "FileDescription" "NauticMixxx CDJ2 Windows installer"
 VIAddVersionKey "CompanyName" "NauticMixxx contributors"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
@@ -28,20 +28,20 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "Spanish"
 
-Section "NauticMixxx" MainSection
+Section "NauticMixxx CDJ2" MainSection
   SetShellVarContext current
   SetOutPath "$INSTDIR"
   File /r "${PAYLOAD}\runtime\*"
   File "${PAYLOAD}\LICENSE"
   File "${PAYLOAD}\THIRD_PARTY_NOTICES.md"
-  SetOutPath "$LOCALAPPDATA\NauticMixxx\skins\XDJ_RX3_Mixxx"
+  SetOutPath "$LOCALAPPDATA\NauticMixxxCDJ2\skins\XDJ_RX3_Mixxx"
   File /r "${PAYLOAD}\skins\XDJ_RX3_Mixxx\*"
-  SetOutPath "$LOCALAPPDATA\NauticMixxx\controllers"
+  SetOutPath "$LOCALAPPDATA\NauticMixxxCDJ2\controllers"
   File /r "${PAYLOAD}\controllers\Hercules_DJControl_Inpulse_500_RX3\*"
   File /r "${PAYLOAD}\controllers\Pioneer_DDJ_FLX4_RX3\*"
   File /r "${PAYLOAD}\controllers\Pioneer_DDJ_FLX6_RX3\*"
   File /r "${PAYLOAD}\controllers\Pioneer_Roland_RX3\*"
-  SetOutPath "$LOCALAPPDATA\NauticMixxx\effects\chains"
+  SetOutPath "$LOCALAPPDATA\NauticMixxxCDJ2\effects\chains"
   File /r "${PAYLOAD}\effects\chains\*"
   InitPluginsDir
   SetOutPath "$PLUGINSDIR"
@@ -53,37 +53,37 @@ Section "NauticMixxx" MainSection
   ClearErrors
   ${GetOptions} $2 "/UPDATE" $3
   IfErrors configure_profile
-  IfFileExists "$LOCALAPPDATA\NauticMixxx\mixxx.cfg" preserve_profile configure_profile
+  IfFileExists "$LOCALAPPDATA\NauticMixxxCDJ2\mixxx.cfg" preserve_profile configure_profile
   configure_profile:
-  nsExec::ExecToStack '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\configure-profile.ps1" -Profile "$LOCALAPPDATA\NauticMixxx" -Template "$PLUGINSDIR\profile.cfg"'
+  nsExec::ExecToStack '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\configure-profile.ps1" -Profile "$LOCALAPPDATA\NauticMixxxCDJ2" -Template "$PLUGINSDIR\profile.cfg"'
   Pop $0
   Pop $1
   StrCmp $0 "0" +3 0
-    MessageBox MB_ICONSTOP "NauticMixxx could not configure its Windows profile: $1"
+    MessageBox MB_ICONSTOP "NauticMixxx CDJ2 could not configure its Windows profile: $1"
     Abort
   preserve_profile:
   SetOutPath "$INSTDIR"
-  WriteUninstaller "$INSTDIR\Uninstall-NauticMixxx.exe"
-  WriteRegStr HKCU "Software\NauticMixxx" "InstallDir" "$INSTDIR"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NauticMixxx" "DisplayName" "NauticMixxx"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NauticMixxx" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NauticMixxx" "Publisher" "NauticMixxx contributors"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NauticMixxx" "DisplayIcon" "$INSTDIR\NauticMixxx.exe"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NauticMixxx" "UninstallString" '"$INSTDIR\Uninstall-NauticMixxx.exe"'
-  WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NauticMixxx" "NoModify" 1
-  WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NauticMixxx" "NoRepair" 1
-  CreateDirectory "$SMPROGRAMS\NauticMixxx"
-  CreateShortcut "$SMPROGRAMS\NauticMixxx\NauticMixxx.lnk" "$INSTDIR\NauticMixxx.exe" '--settings-path "$LOCALAPPDATA\NauticMixxx"' "$INSTDIR\NauticMixxx.exe" 0
-  CreateShortcut "$SMPROGRAMS\NauticMixxx\Uninstall NauticMixxx.lnk" "$INSTDIR\Uninstall-NauticMixxx.exe"
-  CreateShortcut "$DESKTOP\NauticMixxx.lnk" "$INSTDIR\NauticMixxx.exe" '--settings-path "$LOCALAPPDATA\NauticMixxx"' "$INSTDIR\NauticMixxx.exe" 0
+  WriteUninstaller "$INSTDIR\Uninstall-NauticMixxxCDJ2.exe"
+  WriteRegStr HKCU "Software\NauticMixxxCDJ2" "InstallDir" "$INSTDIR"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NauticMixxxCDJ2" "DisplayName" "NauticMixxx CDJ2"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NauticMixxxCDJ2" "DisplayVersion" "${VERSION}"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NauticMixxxCDJ2" "Publisher" "NauticMixxx contributors"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NauticMixxxCDJ2" "DisplayIcon" "$INSTDIR\NauticMixxx.exe"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NauticMixxxCDJ2" "UninstallString" '"$INSTDIR\Uninstall-NauticMixxxCDJ2.exe"'
+  WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NauticMixxxCDJ2" "NoModify" 1
+  WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NauticMixxxCDJ2" "NoRepair" 1
+  CreateDirectory "$SMPROGRAMS\NauticMixxx CDJ2"
+  CreateShortcut "$SMPROGRAMS\NauticMixxx CDJ2\NauticMixxx CDJ2.lnk" "$INSTDIR\NauticMixxx.exe" '--settings-path "$LOCALAPPDATA\NauticMixxxCDJ2"' "$INSTDIR\NauticMixxx.exe" 0
+  CreateShortcut "$SMPROGRAMS\NauticMixxx CDJ2\Uninstall NauticMixxx CDJ2.lnk" "$INSTDIR\Uninstall-NauticMixxxCDJ2.exe"
+  CreateShortcut "$DESKTOP\NauticMixxx CDJ2.lnk" "$INSTDIR\NauticMixxx.exe" '--settings-path "$LOCALAPPDATA\NauticMixxxCDJ2"' "$INSTDIR\NauticMixxx.exe" 0
 SectionEnd
 
 Section "Uninstall"
   SetShellVarContext current
-  Delete "$DESKTOP\NauticMixxx.lnk"
-  RMDir /r "$SMPROGRAMS\NauticMixxx"
-  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NauticMixxx"
-  DeleteRegKey HKCU "Software\NauticMixxx"
+  Delete "$DESKTOP\NauticMixxx CDJ2.lnk"
+  RMDir /r "$SMPROGRAMS\NauticMixxx CDJ2"
+  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NauticMixxxCDJ2"
+  DeleteRegKey HKCU "Software\NauticMixxxCDJ2"
   RMDir /r "$INSTDIR"
-  ; Keep the user's music library and settings in LOCALAPPDATA\NauticMixxx.
+  ; Keep the user's music library and settings in LOCALAPPDATA\NauticMixxxCDJ2.
 SectionEnd
