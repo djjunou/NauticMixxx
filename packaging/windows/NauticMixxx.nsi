@@ -36,6 +36,8 @@ Section "NauticMixxx CDJ2" MainSection
   File "${PAYLOAD}\THIRD_PARTY_NOTICES.md"
   SetOutPath "$LOCALAPPDATA\NauticMixxxCDJ2\skins\XDJ_RX3_Mixxx"
   File /r "${PAYLOAD}\skins\XDJ_RX3_Mixxx\*"
+  SetOutPath "$LOCALAPPDATA\NauticMixxxCDJ2\skins\CDJ2_Split_Nautic"
+  File /r "${PAYLOAD}\skins\CDJ2_Split_Nautic\*"
   SetOutPath "$LOCALAPPDATA\NauticMixxxCDJ2\controllers"
   File /r "${PAYLOAD}\controllers\Hercules_DJControl_Inpulse_500_RX3\*"
   File /r "${PAYLOAD}\controllers\Pioneer_DDJ_FLX4_RX3\*"
