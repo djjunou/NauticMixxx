@@ -35,8 +35,8 @@ for patch in sorted((ROOT / 'patches').glob('00[0-9][0-9]-*.patch')):
         assert not hits, f'{patch.name}: {target}: Windows macro identifiers {hits}; use explicit names'
 
 script = (ROOT / 'packaging/windows/NauticMixxx.nsi').read_text(encoding='utf-8')
-for required in ('Name "NauticMixxx"', 'RequestExecutionLevel user',
-                 'NauticMixxx.exe', 'Uninstall-NauticMixxx.exe',
+for required in ('Name "NauticMixxx CDJ2"', 'RequestExecutionLevel user',
+                 'NauticMixxx.exe', 'Uninstall-NauticMixxxCDJ2.exe',
                  'WriteRegStr HKCU', 'CreateShortcut', 'Icon "${ICON}"',
                  'File /r "${PAYLOAD}\\runtime\\*"'):
     assert required in script, required
