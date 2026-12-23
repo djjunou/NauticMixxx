@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
-NAME = f'NauticMixxx-{VERSION}-Windows-x64-Setup.exe'
+NAME = f'NauticMixxxCDJ2-{VERSION}-Windows-x64-Setup.exe'
 
 
 def patch_state():
