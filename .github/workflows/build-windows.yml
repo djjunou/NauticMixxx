@@ -30,6 +30,6 @@ jobs:
         with:
           name: NauticMixxx-CDJ2-dual-browser-windows
           path: |
-            build/NauticMixxx-*-Windows-x64-Setup.exe
+            build/*-Windows-x64-Setup.exe
             C:\nauticmixxx-build\stage-*\**
           if-no-files-found: warn
