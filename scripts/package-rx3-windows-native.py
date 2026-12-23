@@ -45,6 +45,10 @@ def portable_profile(source, destination):
             value = current.get((section, key), value)
             if (section, key) == ('[Config]', 'ScaleFactor'):
                 value = '1'
+            if (section, key) == ('[Config]', 'ResizableSkin'):
+                # CDJ2 fork: bundled CDJ2 Split skin is the default, even
+                # when packaging from a settings file that selected stock.
+                value = 'CDJ2_Split_Nautic'
             line = key + ' ' + value
         output.append(line)
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -87,6 +91,9 @@ def package(runtime, source, output, settings_file=None, makensis='makensis'):
     validate_runtime(runtime)
     if ET.parse(ROOT / 'skins/XDJ_RX3_Mixxx/skin.xml').findtext('manifest/version') != VERSION:
         raise ValueError('Skin/runtime version mismatch')
+    # CDJ2 fork: the bundled CDJ2 Split skin must be present (v4+).
+    if ET.parse(ROOT / 'skins/CDJ2_Split_Nautic/skin.xml').findtext('manifest/version') != '4.2.0':
+        raise ValueError('CDJ2 Split skin missing or version mismatch')
     if not (source / 'src/widget/rx3displaystate.h').is_file():
         raise ValueError('Matching patched source is required for distribution')
     output.mkdir(parents=True, exist_ok=True)
@@ -98,7 +105,7 @@ def package(runtime, source, output, settings_file=None, makensis='makensis'):
         shutil.copytree(runtime, files_root / 'runtime', ignore=shutil.ignore_patterns('*.pdb', 'mixxx-test.exe'))
         icon = files_root / 'NauticMixxx.ico'
         shutil.copy2(runtime / 'NauticMixxx.ico', icon)
-        for directory in ['skins/XDJ_RX3_Mixxx', 'controllers/Hercules_DJControl_Inpulse_500_RX3',
+        for directory in ['skins/XDJ_RX3_Mixxx', 'skins/CDJ2_Split_Nautic', 'controllers/Hercules_DJControl_Inpulse_500_RX3',
                           'controllers/Pioneer_DDJ_FLX4_RX3', 'controllers/Pioneer_DDJ_FLX6_RX3',
                           'controllers/Pioneer_Roland_RX3',
                           'effects/chains']:

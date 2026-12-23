@@ -129,6 +129,8 @@ try {
         throw "Windows executable metadata is incorrect: $($exeInfo | Out-String)"
     }
     Copy-Item -LiteralPath (Join-Path $projectRoot 'skins\XDJ_RX3_Mixxx') -Destination (Join-Path $stage 'skins') -Recurse -Force
+    # CDJ2 fork: bundle the CDJ2 Split skin alongside the stock skin.
+    Copy-Item -LiteralPath (Join-Path $projectRoot 'skins\CDJ2_Split_Nautic') -Destination (Join-Path $stage 'skins') -Recurse -Force
     Copy-Item -LiteralPath $testXml -Destination (Join-Path $stage 'rx3-tests.xml')
     $info = @{ version = (Get-Content -LiteralPath (Join-Path $projectRoot 'VERSION') -Raw).Trim(); product = 'NauticMixxx'; platform = 'windows-x64'; baseMixxxVersion = '2.5.6'; testsPassed = $true; patches = $patchState;
         executableSha256 = (Get-FileHash (Join-Path $stage 'NauticMixxx.exe') -Algorithm SHA256).Hash.ToLowerInvariant() }

@@ -40,9 +40,13 @@ for required in ('Name "NauticMixxx CDJ2"', 'RequestExecutionLevel user',
                  'WriteRegStr HKCU', 'CreateShortcut', 'Icon "${ICON}"',
                  'File /r "${PAYLOAD}\\runtime\\*"'):
     assert required in script, required
+assert r'${PAYLOAD}\skins\CDJ2_Split_Nautic\*' in script
+assert r'NauticMixxxCDJ2\skins\CDJ2_Split_Nautic' in script
 assert r'${PAYLOAD}\controllers\Pioneer_DDJ_FLX4_RX3\*' in script
 assert r'${PAYLOAD}\controllers\Pioneer_Roland_RX3\*' in script
 assert 'Locale en_US' in (ROOT / 'profile/XDJ_RX3_Mixxx.profile.cfg').read_text(encoding='utf-8')
+# CDJ2 fork: bundled CDJ2 Split skin is the default skin.
+assert 'ResizableSkin CDJ2_Split_Nautic' in (ROOT / 'profile/XDJ_RX3_Mixxx.profile.cfg').read_text(encoding='utf-8')
 assert '.bat' not in script.lower()
 build = (ROOT / 'scripts/build-mixxx-rx3-windows.ps1').read_text(encoding='utf-8')
 assert 'NauticMixxx.exe' in build and 'NauticMixxx.ico' in build
