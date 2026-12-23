@@ -1,3 +1,7 @@
+> **About this fork (NauticMixxx CDJ2)**
+>
+> Personal fork of [nauticsoftware/NauticMixxx](https://github.com/nauticsoftware/NauticMixxx) by DJ JUNOU, adding a CDJ-style dual-browser mode for two-person B2B touch use: two browser panels open simultaneously (left = PLAYER 1, right = PLAYER 2), each with its own selection and LOAD routing, plus a matching touch skin. The Windows build installs side-by-side with stock NauticMixxx as "NauticMixxx CDJ2". Work happens on the `cdj2-dual-browser` branch (patch `patches/0045-cdj2-dual-browser.patch`); `main` tracks upstream. Not an official NauticMixxx release — for the original project, downloads and support, see the upstream repository above.
+
 <p align="center">
   <img src="branding/readme/hero-2.0.svg" width="100%" alt="NauticMixxx 2.0 — Your USB. Your set.">
 </p>
