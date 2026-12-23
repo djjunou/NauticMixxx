@@ -1,0 +1,173 @@
+<skin>
+	<manifest>
+		<title>CDJ2 Split (NauticMixxx)</title>
+		<author>Sven Boekelder, Bence Juhasz, ntamas94; RX3 adaptation by NauticBoy; CDJ2 Split modification</author>
+		<version>4.2.0</version>
+		<description>Two independent CDJ-style halves (PLAYER 1 left / PLAYER 2 right), each with its own waveform above its own deck card, based on the NauticMixxx RX3 skin. Per-side BROWSE toggles for B2B: each player independently switches deck view / browse, both browsing shows dual browsers left+right (requires CDJ2 dual-browser fork patch 0045), big LOAD/BACK touch buttons, and per-deck QUANTIZE / MASTER TEMPO buttons. Default skin of the NauticMixxx CDJ2 fork installer, DJM-style MASTER strip at far right (stereo meters + LEVEL/BALANCE knobs)</description>
+		<language>*</language>
+		<license>GPL</license>
+		<attributes>
+            <attribute config_key="[RX3Controller],grid_mode">0</attribute>
+			<!-- Keep all four engine decks available for controller mappings such as
+			     the Hercules DJControl Inpulse 500. The skin displays decks 1 and 2. -->
+			<attribute config_key="[App],num_decks">4</attribute>
+			<attribute config_key="[Pioneered],show_wf1">1</attribute>
+			<attribute config_key="[Pioneered],show_wf2">1</attribute>
+			<attribute config_key="[Pioneered],show_cardtop">1</attribute>
+			<attribute config_key="[Pioneered],osk">0</attribute>
+			<attribute config_key="[Pioneered],onair1">0</attribute>
+			<attribute config_key="[Pioneered],onair2">0</attribute>
+			<!-- STATUS/HOT CUE is the first page, matching the RX3 startup view. -->
+			<attribute config_key="[RX3SidePanel],current">0</attribute>
+			<attribute config_key="[App],num_samplers">16</attribute>
+			<attribute persist="true" config_key="[Skin],show_maximized_library">0</attribute>
+			<attribute persist="true" config_key="[Master],skin_settings">0</attribute>
+			<attribute persist="true" config_key="[Skin],show_microphones">0</attribute>
+			<attribute persist="true" config_key="[VinylControl],show_vinylcontrol">0</attribute>
+			<attribute persist="true" config_key="[Skin],show_preview_decks">0</attribute>
+			<attribute persist="true" config_key="[Skin],show_library_coverart">0</attribute>
+			<attribute config_key="[Sidebar],sidebar_visible">1</attribute>
+			<!-- Search is collapsed on every skin load and only becomes active
+			     after an explicit click on the magnifier. -->
+			<attribute config_key="[XDJ_RX3],search_active">0</attribute>
+			<!-- CDJ2 v4 per-side browse: do not auto-close on LOAD (would hide
+			     the partner's browser), bypass the PERFORMANCE select-only
+			     LOAD guard, and enable the [CDJ2],browse1/browse2 page
+			     mapping in patch 0045 (start on the decks page). -->
+			<attribute config_key="[RX3Browser],auto_close_on_load">0</attribute>
+			<attribute config_key="[CDJ2],dual_browse">1</attribute>
+			<attribute config_key="[CDJ2],browse1">0</attribute>
+			<attribute config_key="[CDJ2],browse2">0</attribute>
+		</attributes>
+	</manifest>
+
+	<ObjectName>Mixxx</ObjectName>
+	<Style src="skin:style.qss"/>
+	<!-- Reference design canvas: 1280 x 800 (16:10). -->
+	<MinimumSize>1280,800</MinimumSize>
+	<ReferenceSize>1280,800</ReferenceSize>
+	<ReferenceFill>true</ReferenceFill>
+    <Rx3DisplayState>true</Rx3DisplayState>
+	<SizePolicy>me,me</SizePolicy>
+	<Layout>vertical</Layout>
+
+	<LaunchImageStyle>
+	  LaunchImage {
+	    background-color: #000000;
+	  }
+
+	  QLabel {
+	    border-image: url(skin:/images/NauticMixxx.png) 0 0 0 0 stretch stretch;
+	    background: transparent;
+	    border: none;
+	    margin-bottom: 12px;
+	    min-width: 1074px;
+	    max-width: 1074px;
+	    min-height: 358px;
+	    max-height: 358px;
+	  }
+
+		QProgressBar {
+	    background-color: #32323c;
+			max-height: 4px;
+	  }
+
+	  QProgressBar::chunk {
+	    background-color: #b6294c;
+	  }
+	</LaunchImageStyle>
+
+	<Children>
+		<SingletonDefinition>
+			<ObjectName>Topbar_Singleton</ObjectName>
+			<Children>
+				<Template src="skin:topbar.xml"/>
+			</Children>
+		</SingletonDefinition>
+		<SingletonDefinition>
+			<ObjectName>Overview_Singleton</ObjectName>
+			<Children>
+				<Template src="skin:overview.xml"/>
+			</Children>
+		</SingletonDefinition>
+		<!-- CDJ2 v4: TWO Rx3Browser instances (Side 1 / Side 2). Each browser
+		     singleton is referenced from its single-browse page AND the dual
+		     page; WSingletonContainer reparents it to whichever page is
+		     shown. Requires fork patch 0045; on stock NauticMixxx the
+		     <Side> element is ignored and both browsers share
+		     controls/selection model (do not use v4 on stock). -->
+		<SingletonDefinition>
+			<ObjectName>CDJ2Browser1_Singleton</ObjectName>
+			<Children>
+				<Rx3Browser><ObjectName>RX3NativeBrowser1</ObjectName><Side>1</Side><Size>0me,0me</Size><BgColor>#000000</BgColor><FgColor>#ffffff</FgColor></Rx3Browser>
+			</Children>
+		</SingletonDefinition>
+		<SingletonDefinition>
+			<ObjectName>CDJ2Browser2_Singleton</ObjectName>
+			<Children>
+				<Rx3Browser><ObjectName>RX3NativeBrowser2</ObjectName><Side>2</Side><Size>0me,0me</Size><BgColor>#000000</BgColor><FgColor>#ffffff</FgColor></Rx3Browser>
+			</Children>
+		</SingletonDefinition>
+		<SingletonDefinition>
+			<ObjectName>BrowseLeft_Singleton</ObjectName>
+			<Children>
+				<Template src="skin:cdj2_browse_left.xml"/>
+			</Children>
+		</SingletonDefinition>
+		<SingletonDefinition>
+			<ObjectName>BrowseRight_Singleton</ObjectName>
+			<Children>
+				<Template src="skin:cdj2_browse_right.xml"/>
+			</Children>
+		</SingletonDefinition>
+		<SingletonDefinition>
+			<ObjectName>BrowseDual_Singleton</ObjectName>
+			<Children>
+				<Template src="skin:cdj2_browse_dual.xml"/>
+			</Children>
+		</SingletonDefinition>
+
+		<WidgetGroup>
+			<ObjectName>SkinContainer</ObjectName>
+			<!-- Fill the viewport; fixed metrics scale from the 1280 x 800 design. -->
+			<Size>0me,0me</Size>
+			<Layout>vertical</Layout>
+			<SizePolicy>me,me</SizePolicy>
+			<Children>
+				<WidgetGroup>
+					<Layout>vertical</Layout>
+					<SizePolicy>me,me</SizePolicy>
+					<Children>
+						<WidgetGroup><ObjectName>RX3TopbarWrapper</ObjectName><Size>0me,48f</Size><Layout>vertical</Layout><Children>
+                        <SingletonContainer><ObjectName>Topbar_Singleton</ObjectName></SingletonContainer>
+                        </Children><Connection><ConfigKey>[Tab],overview</ConfigKey><BindProperty>visible</BindProperty></Connection></WidgetGroup>
+						<!-- CDJ2 v4 pages: 0 decks, 1 left browse + right deck,
+						     2 left deck + right browse, 3 dual browse. Patch 0045
+						     maps [CDJ2],browse1 + 2*browse2 onto [Tab],current.
+						     Triggers keep controller page controls working:
+						     [Tab],library = page 1, [Tab],samplers = page 2,
+						     [Tab],dual = page 3 (trigger keys are generic in the
+						     legacy parser). -->
+						<WidgetStack currentpage="[Tab],current">
+							<ObjectName>TabStack</ObjectName>
+							<Children>
+								<SingletonContainer trigger="[Tab],overview">
+									<ObjectName>Overview_Singleton</ObjectName>
+								</SingletonContainer>
+								<SingletonContainer trigger="[Tab],library" on_hide_select="0">
+									<ObjectName>BrowseLeft_Singleton</ObjectName>
+								</SingletonContainer>
+								<SingletonContainer trigger="[Tab],samplers" on_hide_select="0">
+									<ObjectName>BrowseRight_Singleton</ObjectName>
+								</SingletonContainer>
+								<SingletonContainer trigger="[Tab],dual" on_hide_select="0">
+									<ObjectName>BrowseDual_Singleton</ObjectName>
+								</SingletonContainer>
+							</Children>
+						</WidgetStack>
+					</Children>
+				</WidgetGroup>
+			</Children>
+		</WidgetGroup>
+	</Children>
+</skin>

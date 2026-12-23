@@ -1,0 +1,63 @@
+<Template>
+  <!-- CDJ2 v4.1 CDJ-style half: this player's own waveform block above its
+       own deck card. Used for both halves of the overview and for the
+       partner side of one-side browse pages, so each player always reads
+       as an independent CDJ unit (no XDJ stacked waveform lanes). -->
+  <WidgetGroup>
+    <ObjectName>CDJ2Half<Variable name="channel"/></ObjectName>
+    <Layout>vertical</Layout>
+    <Size>0me,0me</Size>
+    <SizePolicy>me,me</SizePolicy>
+    <Children>
+      <WidgetGroup>
+        <ObjectName>CDJ2WaveformBlock<Variable name="channel"/></ObjectName>
+        <Layout>horizontal</Layout>
+        <Size>0me,0me</Size>
+        <SizePolicy>me,me</SizePolicy>
+        <Children>
+          <Template src="skin:waveform_info.xml"><SetVariable name="channel"><Variable name="channel"/></SetVariable></Template>
+          <WidgetGroup>
+            <ObjectName>CDJ2WaveformSignals<Variable name="channel"/></ObjectName>
+            <Layout>stacked</Layout>
+            <Size>0me,0me</Size>
+            <Children>
+              <WidgetGroup>
+                <ObjectName>CDJ2BgLogoContainer<Variable name="channel"/></ObjectName>
+                <Layout>vertical</Layout>
+                <Size>0me,0me</Size>
+                <Children>
+                  <Label>
+                    <ObjectName>NauticBgLogo</ObjectName>
+                    <Size>300f,100f</Size>
+                    <SizePolicy>f,f</SizePolicy>
+                  </Label>
+                </Children>
+              </WidgetGroup>
+              <WidgetGroup>
+                <ObjectName>CDJ2WaveformSignalContent<Variable name="channel"/></ObjectName>
+                <Layout>vertical</Layout>
+                <Size>0me,0me</Size>
+                <Children>
+                  <Template src="skin:waveform.xml"><SetVariable name="channel"><Variable name="channel"/></SetVariable></Template>
+                </Children>
+              </WidgetGroup>
+            </Children>
+          </WidgetGroup>
+        </Children>
+      </WidgetGroup>
+      <WidgetGroup>
+        <ObjectName>CDJ2DeckCard<Variable name="channel"/></ObjectName>
+        <Layout>vertical</Layout>
+        <Size>0me,282f</Size>
+        <Children>
+          <Template src="skin:deck.xml">
+            <SetVariable name="channel"><Variable name="channel"/></SetVariable>
+            <SetVariable name="browse"><Variable name="browse"/></SetVariable>
+            <SetVariable name="ovh">64</SetVariable>
+            <SetVariable name="ovwf">60</SetVariable>
+          </Template>
+        </Children>
+      </WidgetGroup>
+    </Children>
+  </WidgetGroup>
+</Template>

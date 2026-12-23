@@ -1,0 +1,38 @@
+<Template>
+  <!-- CDJ2 v4.1 browse controls for PLAYER 2: header, big LOAD (this
+       side's browser selection to this side's deck only) and BACK (toggles
+       only [CDJ2],browse2 off). The partner side is shown as its full
+       CDJ half on one-side pages, so no partner strip is needed here. -->
+  <WidgetGroup>
+    <ObjectName>CDJ2BrowsePanel</ObjectName>
+    <Layout>vertical</Layout>
+    <Size>0me,232f</Size>
+    <Children>
+      <Label>
+        <ObjectName>CDJ2BrowseHeader</ObjectName>
+        <Text>PLAYER 2 BROWSING</Text>
+        <Size>0me,56f</Size>
+      </Label>
+      <PushButton>
+        <ObjectName>CDJ2LoadButton</ObjectName>
+        <Size>0me,76f</Size>
+        <NumberStates>1</NumberStates>
+        <State><Number>0</Number><Text>LOAD → PLAYER 2</Text></State>
+        <Connection><ConfigKey>[Channel2],LoadSelectedTrack</ConfigKey><ConnectValueToWidget>false</ConnectValueToWidget></Connection>
+      </PushButton>
+      <Label>
+        <ObjectName>CDJ2BrowseHint</ObjectName>
+        <Text>Tap a track to select, then LOAD</Text>
+        <Size>0me,36f</Size>
+      </Label>
+      <PushButton>
+        <ObjectName>CDJ2BackButton</ObjectName>
+        <Size>0me,64f</Size>
+        <NumberStates>2</NumberStates>
+        <State><Number>0</Number><Text>BACK</Text></State>
+        <State><Number>1</Number><Text>BACK</Text></State>
+        <Connection><ConfigKey>[CDJ2],browse2</ConfigKey></Connection>
+      </PushButton>
+    </Children>
+  </WidgetGroup>
+</Template>

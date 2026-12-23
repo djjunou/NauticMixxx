@@ -1,0 +1,40 @@
+<Template>
+  <!-- CDJ2 v4.2 overview: two independent CDJ-style halves. PLAYER 1 (left)
+       and PLAYER 2 (right) each have their own waveform block above their
+       own deck card; no XDJ stacked waveform lanes and no right BEAT FX
+       rail. The shared pad/mode strip stays as a slim strip at the very
+       bottom spanning both halves. Far right: DJM-style MASTER strip (cdj2_master.xml). Reference 1280x800, topbar 48:
+       halves 672 (waveform block expands, deck card 282) + strip 80. -->
+  <WidgetGroup>
+    <ObjectName>Overview</ObjectName>
+    <Layout>vertical</Layout>
+    <Size>0me,0me</Size>
+    <Children>
+      <WidgetGroup>
+        <ObjectName>CDJ2Halves</ObjectName>
+        <Layout>horizontal</Layout>
+        <Size>0me,0me</Size>
+        <SizePolicy>me,me</SizePolicy>
+        <Children>
+          <Template src="skin:cdj2_half.xml">
+            <SetVariable name="channel">1</SetVariable>
+            <SetVariable name="browse">library</SetVariable>
+          </Template>
+          <WidgetGroup><ObjectName>CDJ2DeckGap</ObjectName><Size>10f,0me</Size></WidgetGroup>
+          <Template src="skin:cdj2_half.xml">
+            <SetVariable name="channel">2</SetVariable>
+            <SetVariable name="browse">samplers</SetVariable>
+          </Template>
+      <WidgetGroup><ObjectName>CDJ2DeckGap</ObjectName><Size>10f,0me</Size></WidgetGroup>
+          <Template src="skin:cdj2_master.xml"></Template>
+        </Children>
+      </WidgetGroup>
+      <WidgetGroup>
+        <ObjectName>RX3ModeStripContainer</ObjectName>
+        <Layout>vertical</Layout>
+        <Size>0me,80f</Size>
+        <Children><Template src="skin:rx3_mode_strip.xml"/></Children>
+      </WidgetGroup>
+    </Children>
+  </WidgetGroup>
+</Template>

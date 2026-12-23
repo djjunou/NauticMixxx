@@ -1,0 +1,79 @@
+<Template>
+  <!-- CDJ2 v4.2 DJM-style MASTER section: tall vertical strip at the far
+       right edge, like a Pioneer DJM master section. Stereo level meters
+       ([Main],vu_meter_left/right + peak_indicator_left/right, Mixxx 2.5
+       names), master LEVEL knob ([Master],gain) and BALANCE knob
+       ([Master],balance). Shown on every page so the master level is
+       always visible while browsing. -->
+  <WidgetGroup>
+    <ObjectName>CDJ2Master</ObjectName>
+    <Layout>vertical</Layout>
+    <Size>104f,0me</Size>
+    <SizePolicy>f,me</SizePolicy>
+    <Children>
+      <Label><ObjectName>CDJ2MasterTitle</ObjectName><Text>MASTER</Text><Size>0me,34f</Size></Label>
+      <WidgetGroup>
+        <ObjectName>CDJ2MasterMeters</ObjectName>
+        <Layout>horizontal</Layout>
+        <Size>0me,0me</Size>
+        <SizePolicy>me,me</SizePolicy>
+        <Children>
+          <WidgetGroup>
+            <ObjectName>CDJ2MasterMeterCol</ObjectName><Layout>vertical</Layout><Size>0me,0me</Size><SizePolicy>me,me</SizePolicy>
+            <Children>
+              <Label><ObjectName>CDJ2MasterPeak</ObjectName><Text>PEAK</Text><Size>0me,18f</Size>
+                <Connection><ConfigKey>[Main],peak_indicator_left</ConfigKey><BindProperty>visible</BindProperty></Connection></Label>
+              <VuMeter>
+                <ObjectName>CDJ2MasterVuL</ObjectName>
+                <Size>22f,0me</Size><SizePolicy>f,me</SizePolicy>
+                <PathBack scalemode="STRETCH">skin:/images/master_vu_back.svg</PathBack>
+                <PathVu scalemode="STRETCH">skin:/images/master_vu.svg</PathVu>
+                <Horizontal>false</Horizontal>
+                <PeakHoldSize>3</PeakHoldSize><PeakHoldTime>300</PeakHoldTime>
+                <PeakFallTime>20</PeakFallTime><PeakFallStep>1</PeakFallStep>
+                <Connection><ConfigKey>[Main],vu_meter_left</ConfigKey></Connection>
+              </VuMeter>
+              <Label><ObjectName>CDJ2MasterChan</ObjectName><Text>L</Text><Size>0me,20f</Size></Label>
+            </Children>
+          </WidgetGroup>
+          <WidgetGroup>
+            <ObjectName>CDJ2MasterMeterCol</ObjectName><Layout>vertical</Layout><Size>0me,0me</Size><SizePolicy>me,me</SizePolicy>
+            <Children>
+              <Label><ObjectName>CDJ2MasterPeak</ObjectName><Text>PEAK</Text><Size>0me,18f</Size>
+                <Connection><ConfigKey>[Main],peak_indicator_right</ConfigKey><BindProperty>visible</BindProperty></Connection></Label>
+              <VuMeter>
+                <ObjectName>CDJ2MasterVuR</ObjectName>
+                <Size>22f,0me</Size><SizePolicy>f,me</SizePolicy>
+                <PathBack scalemode="STRETCH">skin:/images/master_vu_back.svg</PathBack>
+                <PathVu scalemode="STRETCH">skin:/images/master_vu.svg</PathVu>
+                <Horizontal>false</Horizontal>
+                <PeakHoldSize>3</PeakHoldSize><PeakHoldTime>300</PeakHoldTime>
+                <PeakFallTime>20</PeakFallTime><PeakFallStep>1</PeakFallStep>
+                <Connection><ConfigKey>[Main],vu_meter_right</ConfigKey></Connection>
+              </VuMeter>
+              <Label><ObjectName>CDJ2MasterChan</ObjectName><Text>R</Text><Size>0me,20f</Size></Label>
+            </Children>
+          </WidgetGroup>
+        </Children>
+      </WidgetGroup>
+      <Label><ObjectName>CDJ2MasterLabel</ObjectName><Text>LEVEL</Text><Size>0me,22f</Size></Label>
+      <KnobComposed>
+        <ObjectName>CDJ2MasterGainKnob</ObjectName>
+        <Size>64f,64f</Size><SizePolicy>f,f</SizePolicy>
+        <Knob>skin:/images/master_knob.svg</Knob>
+        <BackPath>skin:/images/master_knob_bg.svg</BackPath>
+        <MinAngle>-135</MinAngle><MaxAngle>135</MaxAngle>
+        <Connection><ConfigKey>[Master],gain</ConfigKey></Connection>
+      </KnobComposed>
+      <Label><ObjectName>CDJ2MasterLabel</ObjectName><Text>BALANCE</Text><Size>0me,22f</Size></Label>
+      <KnobComposed>
+        <ObjectName>CDJ2MasterBalanceKnob</ObjectName>
+        <Size>48f,48f</Size><SizePolicy>f,f</SizePolicy>
+        <Knob>skin:/images/master_knob.svg</Knob>
+        <BackPath>skin:/images/master_knob_bg.svg</BackPath>
+        <MinAngle>-135</MinAngle><MaxAngle>135</MaxAngle>
+        <Connection><ConfigKey>[Master],balance</ConfigKey></Connection>
+      </KnobComposed>
+    </Children>
+  </WidgetGroup>
+</Template>

@@ -1,0 +1,28 @@
+<Template>
+  <!-- CDJ2 v4.2 DUAL browse: PLAYER 1 browser + controls in the left half,
+       PLAYER 2 browser + controls in the right half. Page 3 of the
+       TabStack ([CDJ2],browse1=1, browse2=1). Each LOAD loads only that
+       side's selection to that side's deck (patch 0045). -->
+  <WidgetGroup>
+    <ObjectName>CDJ2DualBrowsePage</ObjectName><Layout>horizontal</Layout><SizePolicy>me,me</SizePolicy>
+    <Children>
+      <WidgetGroup>
+        <ObjectName>CDJ2BrowseColumn1</ObjectName><Layout>vertical</Layout><Size>0me,0me</Size><SizePolicy>me,me</SizePolicy>
+        <Children>
+          <Template src="skin:cdj2_browse_panel1.xml"></Template>
+          <SingletonContainer><ObjectName>CDJ2Browser1_Singleton</ObjectName></SingletonContainer>
+        </Children>
+      </WidgetGroup>
+      <WidgetGroup><ObjectName>CDJ2DeckGap</ObjectName><Size>10f,0me</Size></WidgetGroup>
+      <WidgetGroup>
+        <ObjectName>CDJ2BrowseColumn2</ObjectName><Layout>vertical</Layout><Size>0me,0me</Size><SizePolicy>me,me</SizePolicy>
+        <Children>
+          <Template src="skin:cdj2_browse_panel2.xml"></Template>
+          <SingletonContainer><ObjectName>CDJ2Browser2_Singleton</ObjectName></SingletonContainer>
+        </Children>
+      </WidgetGroup>
+      <WidgetGroup><ObjectName>CDJ2DeckGap</ObjectName><Size>10f,0me</Size></WidgetGroup>
+      <Template src="skin:cdj2_master.xml"></Template>
+    </Children>
+  </WidgetGroup>
+</Template>
